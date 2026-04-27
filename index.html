@@ -787,7 +787,6 @@
       <!-- Products -->
       <div class="prod-section" id="prod-section">
         <div class="section-title">Produk di resi ini</div>
-        <div style="font-size:12px;color:var(--gray-400);margin-bottom:8px">Scan kode khusus <strong>END</strong>, <strong>SELESAI</strong>, atau tekan tombol <strong>Selesai</strong> untuk menutup resi aktif.</div>
         <div class="prod-list" id="prod-list"></div>
       </div>
 
@@ -1019,7 +1018,6 @@ function validateResiCode(val) {
 }
 
 // ─── STATE ─────────────────────────────────────────────────────
-const FINISH_CODES = ['END', 'SELESAI', '##END##'];
 const STRICT_PRODUCTION_VALIDATION = false;
 const LOG_LIMITS = { mobile: 6, tablet: 8, desktop: 12 };
 const FOCUS_WATCH_INTERVAL_MS = 700;
@@ -1309,11 +1307,6 @@ function handleScan() {
     lockResi(val, resiValidation.match);
 
   } else {
-    if (isFinishCode(val)) {
-      finishCurrentResi('scan-code');
-      return;
-    }
-
     // Auto-detect resi while in produksi mode
     const resiValidation = validateResiCode(val);
     if (resiValidation.isValid) {
@@ -1642,7 +1635,7 @@ function updateSyncStatus() {
   } else if (S.isSyncing) {
     msg = '⏳ Menyinkronkan ' + pending + ' data...'; level = '';
   } else if (!online) {
-    msg = pending > 0 ? '📶 Offline - ' + pending + ' data antre kirim' : '📶 Offline';
+    msg = pending > 0 ? '📶 Offline — ' + pending + ' data antre kirim' : '📶 Offline';
     level = 'err';
   } else if (pending > 0) {
     const t = S.lastSyncTime
@@ -1653,7 +1646,7 @@ function updateSyncStatus() {
     const t = S.lastSyncTime
       ? S.lastSyncTime.toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit' })
       : null;
-    msg = t ? '✓ Tersinkron pukul ' + t : 'Terhubung - siap scan'; level = 'ok';
+    msg = t ? '✓ Tersinkron pukul ' + t : 'Terhubung — siap scan'; level = 'ok';
   }
 
   setConn(msg, level);
@@ -1884,10 +1877,6 @@ function makeId() {
     return window.crypto.randomUUID();
   }
   return 'sp-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
-}
-
-function isFinishCode(val) {
-  return FINISH_CODES.includes(String(val || '').trim().toUpperCase());
 }
 
 function parseProductionCode(raw) {
